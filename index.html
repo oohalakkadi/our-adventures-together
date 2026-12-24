@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Our Adventures Together</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#1d2b2a">
+<style>
+@font-face{font-family:Inter;src:url(inter-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Inter;src:url(inter-latin-600-normal.woff2);font-weight:600}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1d2b2a;color:#f6efe2;font:400 18px/1.45 Inter,sans-serif}
+#ar{position:fixed;inset:0;overflow:hidden}
+#start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;padding:32px 28px calc(40px + env(safe-area-inset-bottom));background:#1d2b2a;transition:opacity .6s}
+#start img{position:absolute;inset:0 0 auto 0;width:100%;height:52%;object-fit:cover}
+#start h1{font-size:40px;line-height:1.08;margin:0;font-weight:600;letter-spacing:-.02em}#start p{margin:0;max-width:32ch}
+button{font:600 19px Inter,sans-serif;border:0;border-radius:14px;padding:17px 22px;background:#f2b84b;color:#1d2b2a;cursor:pointer}
+button:disabled{opacity:.6}
+#hint,#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;background:#1d2b2ad9;padding:12px 18px;border-radius:12px;text-align:center;transition:opacity .4s;width:max-content;max-width:88vw;pointer-events:none}
+#cap{opacity:0}#cap small{display:block;font-size:15px}
+#full{position:fixed;inset:0;z-index:6;background:#101817;display:none;align-items:center;justify-content:center}
+#full canvas{max-width:100%;max-height:100%}#full button{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom))}
+.alt{background:transparent;color:#f6efe2;border:1.5px solid #f6efe288;margin-top:-6px}.alt.main{background:#f2b84b;color:#1d2b2a}#help{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:calc(20px + env(safe-area-inset-top));font-size:17px;padding:13px 18px;width:max-content}
+.gone{opacity:0!important;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/renderers/CSS3DRenderer.js":"./CSS3DRenderer.js"}}</script></head><body>
+<div id="ar"></div>
+<div id="start"><img src="icon.png" alt=""><h1>Our Adventures Together</h1><p id="msg">Open the scrapbook, then hold your phone over the photo.</p><button id="go" disabled>Loading…</button><button id="play" class="alt" disabled>Just play the video</button></div>
+<button id="help" class="gone">Not working? Play the video</button>
+<div id="hint" class="gone">Point at the photo next to the sticker</div>
+<div id="cap"><b></b><small>Tap to watch it full screen</small></div>
+<div id="full"><canvas></canvas><button>Back to the book</button></div>
+<video id="v" playsinline webkit-playsinline loop style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none"></video><audio id="m" loop></audio>
+<script type="module" src="app.js"></script></body></html>

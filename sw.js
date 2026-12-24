@@ -10,4 +10,4 @@ self.addEventListener("fetch", e => { if (e.request.method !== "GET" || !e.reque
   if (!hit) return net; net.catch(() => {});
   return Promise.race([net.catch(() => hit), new Promise(r => setTimeout(() => r(hit.clone()), 1500))]);
 })()); });
-// build 1798084909
+// build 1798085819

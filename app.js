@@ -50,7 +50,7 @@ async function show(i) {
 function hide(i) { if (active !== i || $("#full").style.display === "flex") return; active = -1; v.pause(); hint("Point at the photo"); }
 
 async function begin() {
-  if (started) return; started = true; $("#go").classList.add("off"); $("#play").classList.add("off"); say("Opening the camera…");
+  if (started) return; started = true; $("#go").classList.add("off"); $("#holo").classList.add("off"); $("#lock").classList.add("off"); $("#play").classList.add("off"); say("Opening the camera…");
   try {
     camReady = openCam(); camReady.catch(() => {});
     const which = home || !slug ? null : PAGES[first], list = which ? [which] : PAGES;
@@ -65,10 +65,10 @@ async function begin() {
       ar.copy(); const w = views[active]; if (w && v.readyState >= 2 && v.dataset.i === String(active)) { const u = w.mat.uniforms.r; u.value = Math.min(1, u.value + .12); }
       ar.renderer.render(ar.scene, ar.camera); if ($("#full").style.display === "flex") drawFull();
     });
-    list.forEach(p => blob(p.video).catch(() => {}));
+    
     if ("serviceWorker" in navigator) setTimeout(() => navigator.serviceWorker.register("sw.js"), 4000);
   } catch (e) {
-    console.warn(e); started = false; $("#start").classList.remove("gone"); hint(""); $("#go").classList.remove("off"); $("#play").classList.remove("off"); $("#go").textContent = "Open the camera";
+    console.warn(e); started = false; $("#start").classList.remove("gone"); hint(""); $("#go").classList.remove("off"); $("#play").classList.remove("off"); $("#go").textContent = PAGES[first]?.holo ? "Play it on the photo" : "Open the camera";
     say(/NotAllowed|NotFound|NotReadable/.test(e.name) ? "The camera didn't open. Allow camera access and try again, or just play the video." : "That didn't load. Check your internet connection and try again.");
   }
 }
@@ -77,6 +77,16 @@ function drawFull() { const w = v.videoWidth; if (!w) return; if (fc.width !== w
 async function watch() {
   sound = true; v.muted = false; const i = views.length === 1 ? 0 : first, p = PAGES[first]; $("#full").style.display = "flex"; $("#help").classList.add("gone");
   if (ready !== v.src) v.src = ready || await blob(p.video); v.dataset.i = i; v.play().catch(() => {}); (function f() { if ($("#full").style.display !== "flex") return; drawFull(); requestAnimationFrame(f); })();
+}
+// Apple's built-in AR viewer: the hologram is fixed in the room, so you can walk around it.
+function offer(p) {
+  const T = "model/vnd.usdz+zip", b = $("#holo"), s = $("#lock"), urls = {};
+  const get = (k, el, label) => { if (!p[k]) return; el.classList.remove("off"); el.disabled = true; blob(p[k], T).then(u => { urls[k] = u; el.disabled = false; el.textContent = label; }).catch(() => { el.textContent = "Couldn't load it. Tap to try again"; el.disabled = false; }); };
+  const labels = { holo: "Release the hologram", holoPhoto: "Try it locked to the photo" };
+  const open = (k, el) => { if (!urls[k]) return get(k, el, labels[k]); const a = document.createElement("a"); a.rel = "ar"; a.href = urls[k]; a.append(document.createElement("img")); a.download = "hologram.usdz"; a.click(); };
+  say("Lay the book flat and point your phone at the page. Give it a moment to appear, then move around it."); b.textContent = "Getting it ready…"; s.textContent = "Loading…"; get("holo", b, labels.holo); b.onclick = () => open("holo", b); s.onclick = () => open("holoPhoto", s);
+  get("holoPhoto", s, labels.holoPhoto);
+  $("#go").classList.remove("off"); $("#go").classList.add("alt"); $("#go").textContent = "Play it on the photo";
 }
 let ready;
 $("#ar").onclick = () => { if (sound || active < 0) return; sound = true; v.muted = false; v.play().catch(() => {}); hint(""); };
@@ -95,6 +105,7 @@ window.__ar = () => { const w = views[active]; let q = null; if (w) { w.pl.updat
     const n = PAGES.findIndex(p => p.slug === slug); first = Math.max(0, n); if (n < 0) slug = "";
     if (slug && !home) $("h1").textContent = PAGES[first].title;
     blob(PAGES[first].video).then(u => { ready = u; }).catch(() => {});
-    begin();
+    const p = PAGES[first], ar3 = document.createElement("a").relList?.supports?.("ar") && !home && slug;
+    if (ar3 && p.holo) offer(p); else begin();
   } catch (e) { console.warn(e); say(e.message === "nokey" ? "Scan one of the little codes in the scrapbook to begin." : "This didn't load. Check your internet connection, then scan the code again."); }
 })();
